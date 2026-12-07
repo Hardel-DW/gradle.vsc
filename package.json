@@ -1,7 +1,7 @@
 {
-	"name": "gradle-tasks",
-	"displayName": "Gradle Tasks",
-	"description": "Lists and runs the Gradle tasks of every build in the workspace.",
+	"name": "task-runner",
+	"displayName": "Task Runner",
+	"description": "Lists and runs the Gradle tasks or the package.json scripts of the workspace.",
 	"version": "0.1.0",
 	"publisher": "hardel",
 	"license": "MIT",
@@ -36,82 +36,86 @@
 		"viewsContainers": {
 			"activitybar": [
 				{
-					"id": "gradle",
-					"title": "Gradle",
-					"icon": "resources/gradle.png"
+					"id": "taskRunner",
+					"title": "Task Runner",
+					"icon": "resources/play.svg"
 				}
 			]
 		},
 		"views": {
-			"gradle": [
+			"taskRunner": [
 				{
-					"id": "gradleTasks",
-					"name": "Gradle Projects",
-					"icon": "resources/gradle.png"
+					"id": "taskRunner.tasks",
+					"name": "Projects",
+					"icon": "resources/play.svg"
 				}
 			]
 		},
 		"viewsWelcome": [
 			{
-				"view": "gradleTasks",
-				"contents": "No Gradle build found in the workspace."
+				"view": "taskRunner.tasks",
+				"contents": "No Gradle build or package.json found in the workspace."
 			}
 		],
 		"taskDefinitions": [
 			{
-				"type": "gradleTasks",
-				"required": ["build", "task"],
+				"type": "taskRunner",
+				"required": ["build", "project", "task"],
 				"properties": {
 					"build": {
 						"type": "string",
-						"description": "Directory of the Gradle build."
+						"description": "Directory of the build."
+					},
+					"project": {
+						"type": "string",
+						"description": "Path of the project inside the build, for example :fabric or packages/router."
 					},
 					"task": {
 						"type": "string",
-						"description": "Full path of the task, for example :fabric:runClient."
+						"description": "Name of the task or script, for example runClient or dev."
 					},
 					"args": {
 						"type": "array",
 						"items": {
 							"type": "string"
 						},
-						"description": "Extra Gradle arguments."
+						"description": "Extra arguments."
 					}
 				}
 			}
 		],
 		"commands": [
 			{
-				"command": "gradleTasks.reload",
+				"command": "taskRunner.reload",
 				"title": "Reload",
-				"category": "Gradle",
+				"category": "Task Runner",
 				"icon": {
 					"light": "resources/light/refresh.svg",
 					"dark": "resources/dark/refresh.svg"
 				}
 			},
 			{
-				"command": "gradleTasks.showHidden",
+				"command": "taskRunner.showHidden",
 				"title": "Show Hidden Projects",
-				"category": "Gradle",
+				"category": "Task Runner",
 				"icon": "$(eye-closed)"
 			},
 			{
-				"command": "gradleTasks.hideHidden",
+				"command": "taskRunner.hideHidden",
 				"title": "Hide Hidden Projects",
-				"category": "Gradle",
+				"category": "Task Runner",
 				"icon": "$(eye)"
 			},
 			{
-				"command": "gradleTasks.hide",
+				"command": "taskRunner.hide",
 				"title": "Hide"
 			},
 			{
-				"command": "gradleTasks.unhide",
+				"command": "taskRunner.unhide",
 				"title": "Unhide"
 			},
 			{
-				"command": "gradleTasks.run",
+				"command": "taskRunner.run",
 				"title": "Run Task",
 				"icon": {
 					"light": "resources/light/run.svg",
@@ -119,7 +123,7 @@
 				}
 			},
 			{
-				"command": "gradleTasks.debug",
+				"command": "taskRunner.debug",
 				"title": "Debug Task",
 				"icon": {
 					"light": "resources/light/debug-and-run.svg",
@@ -130,67 +134,67 @@
 		"menus": {
 			"commandPalette": [
 				{
-					"command": "gradleTasks.hide",
+					"command": "taskRunner.hide",
 					"when": "false"
 				},
 				{
-					"command": "gradleTasks.unhide",
+					"command": "taskRunner.unhide",
 					"when": "false"
 				},
 				{
-					"command": "gradleTasks.run",
+					"command": "taskRunner.run",
 					"when": "false"
 				},
 				{
-					"command": "gradleTasks.debug",
+					"command": "taskRunner.debug",
 					"when": "false"
 				}
 			],
 			"view/title": [
 				{
-					"command": "gradleTasks.showHidden",
-					"when": "view == gradleTasks && !gradleTasks.showingHidden",
+					"command": "taskRunner.showHidden",
+					"when": "view == taskRunner.tasks && !taskRunner.showingHidden",
 					"group": "navigation@0"
 				},
 				{
-					"command": "gradleTasks.hideHidden",
-					"when": "view == gradleTasks && gradleTasks.showingHidden",
+					"command": "taskRunner.hideHidden",
+					"when": "view == taskRunner.tasks && taskRunner.showingHidden",
 					"group": "navigation@0"
 				},
 				{
-					"command": "gradleTasks.reload",
-					"when": "view == gradleTasks",
+					"command": "taskRunner.reload",
+					"when": "view == taskRunner.tasks",
 					"group": "navigation@1"
 				}
 			],
 			"view/item/context": [
 				{
-					"command": "gradleTasks.debug",
-					"when": "view == gradleTasks && viewItem == debuggableTask",
+					"command": "taskRunner.debug",
+					"when": "view == taskRunner.tasks && viewItem == debuggableTask",
 					"group": "inline@0"
 				},
 				{
-					"command": "gradleTasks.run",
-					"when": "view == gradleTasks && viewItem =~ /^(debuggableTask|task)$/",
+					"command": "taskRunner.run",
+					"when": "view == taskRunner.tasks && viewItem =~ /^(debuggableTask|task)$/",
 					"group": "inline@1"
 				},
 				{
-					"command": "gradleTasks.run",
-					"when": "view == gradleTasks && viewItem =~ /^(debuggableTask|task)$/",
+					"command": "taskRunner.run",
+					"when": "view == taskRunner.tasks && viewItem =~ /^(debuggableTask|task)$/",
 					"group": "run@0"
 				},
 				{
-					"command": "gradleTasks.debug",
-					"when": "view == gradleTasks && viewItem == debuggableTask",
+					"command": "taskRunner.debug",
+					"when": "view == taskRunner.tasks && viewItem == debuggableTask",
 					"group": "run@1"
 				},
 				{
-					"command": "gradleTasks.hide",
-					"when": "view == gradleTasks && viewItem == project"
+					"command": "taskRunner.hide",
+					"when": "view == taskRunner.tasks && viewItem == project"
 				},
 				{
-					"command": "gradleTasks.unhide",
-					"when": "view == gradleTasks && viewItem == hiddenProject"
+					"command": "taskRunner.unhide",
+					"when": "view == taskRunner.tasks && viewItem == hiddenProject"
 				}
 			]
 		}

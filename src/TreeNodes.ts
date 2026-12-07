@@ -1,5 +1,5 @@
 import { type IconPath, ThemeIcon, TreeItem, TreeItemCollapsibleState, Uri } from "vscode";
-import type { GradleBuild, GradleProject, GradleTask } from "./GradleBuild.ts";
+import type { Build, Project, ProjectTask } from "./Build.ts";
 
 export interface TaskIcons {
 	readonly idle: IconPath;
@@ -7,7 +7,7 @@ export interface TaskIcons {
 }
 
 export class BuildNode extends TreeItem {
-	constructor(readonly build: GradleBuild) {
+	constructor(readonly build: Build) {
 		super(build.name, TreeItemCollapsibleState.Expanded);
 		this.id = `build:${build.dir}`;
 		this.resourceUri = Uri.file(build.dir);
@@ -18,13 +18,13 @@ export class BuildNode extends TreeItem {
 
 export class ProjectNode extends TreeItem {
 	constructor(
-		readonly build: GradleBuild,
-		readonly project: GradleProject,
+		readonly build: Build,
+		readonly project: Project,
 		hidden: boolean
 	) {
 		super(project.name, TreeItemCollapsibleState.Collapsed);
 		this.id = `project:${build.dir}|${project.path}`;
-		this.resourceUri = Uri.file(project.buildFile);
+		this.resourceUri = Uri.file(project.file);
 		this.iconPath = ThemeIcon.File;
 		this.contextValue = hidden ? "hiddenProject" : "project";
 		this.description = hidden ? "hidden" : undefined;
@@ -33,9 +33,9 @@ export class ProjectNode extends TreeItem {
 
 export class GroupNode extends TreeItem {
 	constructor(
-		readonly build: GradleBuild,
-		readonly project: GradleProject,
-		readonly tasks: readonly GradleTask[],
+		readonly build: Build,
+		readonly project: Project,
+		readonly tasks: readonly ProjectTask[],
 		name: string
 	) {
 		super(name, TreeItemCollapsibleState.Collapsed);
@@ -46,14 +46,14 @@ export class GroupNode extends TreeItem {
 
 export class TaskNode extends TreeItem {
 	constructor(
-		readonly build: GradleBuild,
-		readonly path: string,
-		task: GradleTask,
+		readonly build: Build,
+		readonly project: Project,
+		readonly task: ProjectTask,
 		running: boolean,
 		icons: TaskIcons
 	) {
 		super(task.name, TreeItemCollapsibleState.None);
-		this.id = `task:${build.dir}|${path}`;
+		this.id = `task:${build.dir}|${project.path}|${task.name}`;
 		this.tooltip = task.description ?? task.name;
 		this.iconPath = running ? icons.running : icons.idle;
 		this.contextValue = running ? "runningTask" : task.debuggable ? "debuggableTask" : "task";

@@ -4,9 +4,9 @@ def describe(Project project) {
     [
         path: project.path,
         name: project.name,
-        buildFile: project.buildFile.path,
-        tasks: project.tasks.collect { task ->
-            [name: task.name, group: task.group, description: task.description, debuggable: task instanceof JavaExec || task instanceof Test]
+        file: project.buildFile.path,
+        tasks: project.tasks.toSorted { it.name.toLowerCase() }.collect { task ->
+            [name: task.name, group: task.group ?: "other", description: task.description, debuggable: task instanceof JavaExec || task instanceof Test]
         },
         children: project.childProjects.values().collect { describe(it) }
     ]
